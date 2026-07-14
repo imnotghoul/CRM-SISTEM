@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f7f8fa;
+  --foreground: #162033;
+  --surface: #ffffff;
+  --surface-muted: #f2f4f7;
+  --border: #e3e7ee;
+  --muted: #667085;
+  --primary: #315bea;
+  --primary-hover: #254bd0;
+  --primary-soft: #edf1ff;
+  --success: #16845b;
+  --warning: #b66a09;
+  --danger: #c43d4b;
+  --sidebar: #101827;
+  --sidebar-muted: #94a3b8;
+  --radius: 12px;
+}
+
+.dark {
+  --background: #0d1119;
+  --foreground: #ecf0f6;
+  --surface: #151b26;
+  --surface-muted: #1c2431;
+  --border: #2a3445;
+  --muted: #99a6b8;
+  --primary: #6f8cff;
+  --primary-hover: #8da2ff;
+  --primary-soft: #202d54;
+  --sidebar: #090d14;
+}
+
+* { border-color: var(--border); }
+html { background: var(--background); }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: var(--primary-soft); color: var(--foreground); }
+
+.surface { background: var(--surface); }
+.text-muted { color: var(--muted); }
+.focus-ring:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 25%, transparent); outline-offset: 2px; }
+
+.app-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.app-main { min-width: 0; padding-left: 0; }
+.sidebar { position: sticky; top: 0; height: 100vh; background: var(--sidebar); color: white; z-index: 40; }
+.mobile-overlay { display: none; }
+.page-wrap { width: 100%; max-width: 1560px; margin: 0 auto; padding: 28px 32px 56px; }
+
+@media (max-width: 1023px) {
+  .app-grid { display: block; }
+  .sidebar { position: fixed; left: 0; top: 0; width: 268px; transform: translateX(-100%); transition: transform .2s ease; }
+  .sidebar[data-open="true"] { transform: translateX(0); }
+  .mobile-overlay[data-open="true"] { display: block; position: fixed; inset: 0; background: rgb(15 23 42 / .55); z-index: 30; }
+  .page-wrap { padding: 24px 20px 48px; }
+}
+
+@media (max-width: 640px) {
+  .page-wrap { padding: 20px 16px 40px; }
+  .desktop-table { display: none; }
+  .mobile-cards { display: grid; }
+}
+
+@media (min-width: 641px) { .mobile-cards { display: none; } }
+
+@media print {
+  .no-print, .sidebar, header { display: none !important; }
+  .app-grid { display: block; }
+  body, .surface { background: white !important; color: #111827 !important; }
+  .page-wrap { max-width: none; padding: 0; }
+  .invoice-print { border: 0 !important; box-shadow: none !important; }
+}

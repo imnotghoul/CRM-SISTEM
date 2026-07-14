@@ -1,0 +1,11 @@
+"use client";
+
+import type { InvoiceStatus, PaymentMethod } from "@prisma/client";
+import { useState, useTransition } from "react";
+import { CreditCard, X } from "lucide-react";
+import { registerPaymentAction, updateInvoiceStatusAction } from "@/actions/invoices";
+import { Button } from "@/components/ui/button";
+import { Field, Input, Label, Select, Textarea } from "@/components/ui/form-controls";
+
+export function InvoiceStatusControl({ id, status }: { id: string; status: InvoiceStatus }) { const [pending, start] = useTransition(); return <Select aria-label="Статус счёта" value={status} disabled={pending} onChange={(e) => start(async () => updateInvoiceStatusAction(id, e.target.value as InvoiceStatus))} className="w-48"><option value="DRAFT">Черновик</option><option value="SENT">Отправлен</option><option value="PAID">Оплачен</option><option value="PARTIALLY_PAID">Частично оплачен</option><option value="OVERDUE">Просрочен</option><option value="CANCELLED">Отменён</option></Select>; }
+export function PaymentButton({ invoiceId, balance }: { invoiceId: string; balance: number }) { const [open, setOpen] = useState(false); return <><Button onClick={() => setOpen(true)}><CreditCard className="size-4" />Зарегистрировать оплату</Button>{open && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 p-4"><div className="w-full max-w-md rounded-2xl border bg-[var(--surface)] shadow-2xl"><div className="flex items-center justify-between border-b p-5"><h3 className="text-lg font-bold">Новая оплата</h3><button onClick={() => setOpen(false)}><X className="size-5" /></button></div><form action={async (data) => { await registerPaymentAction(data); setOpen(false); }} className="space-y-4 p-5"><input type="hidden" name="invoiceId" value={invoiceId} /><Field><Label>Сумма</Label><Input name="amount" type="number" min="0.01" step="0.01" max={balance} defaultValue={balance} required /></Field><Field><Label>Способ оплаты</Label><Select name="method" defaultValue={"BANK_TRANSFER" satisfies PaymentMethod}><option value="BANK_TRANSFER">Банковский перевод</option><option value="CARD">Карта</option><option value="CASH">Наличные</option><option value="OTHER">Другое</option></Select></Field><Field><Label>Комментарий</Label><Textarea name="note" /></Field><Button className="w-full">Сохранить оплату</Button></form></div></div>}</>; }
